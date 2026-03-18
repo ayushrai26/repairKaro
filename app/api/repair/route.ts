@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { repairRequests, RepairRequest } from '@/lib/data';
+import { isAdmin } from '@/lib/auth';
 
 export async function POST(request: Request) {
   try {
@@ -19,10 +20,16 @@ export async function POST(request: Request) {
 }
 
 export async function GET() {
+  if (!(await isAdmin())) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+  }
   return NextResponse.json(repairRequests);
 }
 
 export async function PATCH(request: Request) {
+    if (!(await isAdmin())) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
     try {
         const { id, status } = await request.json();
         const index = repairRequests.findIndex(r => r.id === id);
